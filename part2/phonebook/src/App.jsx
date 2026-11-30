@@ -54,7 +54,6 @@ const App = () => {
             setPersons(persons.filter( person => person.id != repeatEntry.id))
             errorMessage(`${repeatEntry.name} has already been removed from server`)
           })
-
       }
     } else {
       const newEntry = {
