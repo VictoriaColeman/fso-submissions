@@ -62,8 +62,13 @@ const App = () => {
       }
       services
         .addEntry(newEntry)
-        .then(entry => setPersons(persons.concat(entry)))
-      notify(`Added ${newName}`)
+        .then(entry => {
+          setPersons(persons.concat(entry))
+          notify(`Added ${newName}`)
+        })
+        .catch(error => {
+          errorMessage(error.response.data.error)
+        })
     }
     setNewName('')
     setNewNumber('')
