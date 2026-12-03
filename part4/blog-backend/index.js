@@ -1,23 +1,8 @@
-const express = require('express')
-const mongoose = require('mongoose')
+const app = require('./app')
 const config = require('./utils/config')
 const logger = require('./utils/logger')
-const router = require('./controllers/blogs')
 
-const app = express()
-
-mongoose
-  .connect(config.MONGODB_URI, { family: 4 })
-  .then(() => {
-    logger.info('connected to MongoDB')
-  })
-  .catch((error) => {
-    logger.error(`error connecting to MongoDB: ${error.message}`)
-  })
-
-app.use(express.json())
-app.use('/api/blogs', router)
 
 app.listen(config.PORT, () => {
-  console.log(`Server running on port ${config.PORT}`)
+  logger.info(`Server running on port ${config.PORT}`)
 })
