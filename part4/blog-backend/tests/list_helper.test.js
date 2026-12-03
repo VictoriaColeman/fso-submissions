@@ -98,5 +98,20 @@ describe('favorite blog', () => {
   test('of a longer list is correct', () => {
     assert.deepStrictEqual(listHelper.favoriteBlog(longBlogList), longBlogList[2])
   })
+})
 
+//mostBlogs
+describe('most blogs', () => {
+  test('of emptylist', () => {
+    assert.deepStrictEqual(listHelper.mostBlogs(emptyList), undefined)
+  })
+  test('when list has only one blog', () => {
+    assert.deepStrictEqual(listHelper.mostBlogs(listWithOneBlog), { author: listWithOneBlog[0].author, blogs: 1 })
+  })
+  test('of a longer list is correct', () => {
+    assert.deepStrictEqual(listHelper.mostBlogs(longBlogList), {
+      author: 'Robert C. Martin',
+      blogs: 3
+    })
+  })
 })

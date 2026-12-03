@@ -1,3 +1,5 @@
+const lodash = require('lodash')
+
 const dummy = () => {
   return 1
 }
@@ -18,8 +20,19 @@ const favoriteBlog = (blogs) => {
   return favorite
 }
 
+const mostBlogs = (blogs) => {
+  if (blogs.length > 0) {
+    const [author, count] = lodash(blogs)
+      .countBy('author')
+      .toPairs()
+      .maxBy(1)
+    return { author: author, blogs: count }
+  }
+}
+
 module.exports = {
   dummy,
   totalLikes,
-  favoriteBlog
+  favoriteBlog,
+  mostBlogs
 }
