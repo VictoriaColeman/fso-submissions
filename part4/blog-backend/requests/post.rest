@@ -2,8 +2,8 @@ POST http://localhost:3003/api/blogs
 Content-Type: application/json
 
 {
-  "title": "A different Blog",
-  "author": "Bob",
-  "url": "www.theinternet.com",
-  "likes": 1
+  "title": "My Favorite Cooking Blog",
+  "author": "Shirley",
+  "url": "www.cookingsite.com",
+  "likes": 350
 }
