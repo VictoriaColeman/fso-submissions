@@ -115,3 +115,18 @@ describe('most blogs', () => {
     })
   })
 })
+
+describe('most likes', () => {
+  test('of emptylist', () => {
+    assert.deepStrictEqual(listHelper.mostLikes(emptyList), undefined)
+  })
+  test('when list has only one blog', () => {
+    assert.deepStrictEqual(listHelper.mostLikes(listWithOneBlog), { author: listWithOneBlog[0].author, likes: listWithOneBlog[0].likes })
+  })
+  test('of a longer list is correct', () => {
+    assert.deepStrictEqual(listHelper.mostLikes(longBlogList), {
+      author: 'Edsger W. Dijkstra',
+      likes: 12
+    })
+  })
+})

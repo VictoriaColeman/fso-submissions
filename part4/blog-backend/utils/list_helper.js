@@ -30,9 +30,20 @@ const mostBlogs = (blogs) => {
   }
 }
 
+const mostLikes = (blogs) => {
+  if (blogs.length > 0) {
+    const blog = lodash.maxBy(blogs, 'likes')
+    return {
+      author: blog.author,
+      likes: blog.likes
+    }
+  }
+}
+
 module.exports = {
   dummy,
   totalLikes,
   favoriteBlog,
-  mostBlogs
+  mostBlogs,
+  mostLikes
 }
