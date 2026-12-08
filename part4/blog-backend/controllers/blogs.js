@@ -23,7 +23,11 @@ router.post('/', async (request, response) => {
       response.status(400).json({ error: err.message })
     }
   }
+})
 
+router.delete('/:id', async (request, response) => {
+  await Blog.findByIdAndDelete(request.params.id)
+  response.status(204).end()
 })
 
 module.exports = router

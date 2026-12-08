@@ -72,6 +72,16 @@ test('post requests must include title and url', async () => {
     .expect(400)
 })
 
+test('a note can be deleted successfully', async () => {
+  const startingBlogs = await helper.blogsInDb()
+  const validId = startingBlogs[0].id
+  await api.delete(`/api/blogs/${validId}`)
+    .expect(204)
+  const blogsAtEnd = await helper.blogsInDb()
+  assert.notDeepStrictEqual(startingBlogs[0], blogsAtEnd[0])
+  assert.strictEqual(startingBlogs.length - 1, blogsAtEnd.length)
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
