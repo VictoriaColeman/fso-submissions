@@ -53,6 +53,25 @@ test('if likes missing, default to 0', async () => {
   assert.strictEqual(response.body.likes, 0)
 })
 
+test('post requests must include title and url', async () => {
+  let newBlog = {
+    title: 'Training for a Half Marathon',
+    author: 'Bobby F',
+    likes: 0,
+  }
+  await api.post('/api/blogs')
+    .send(newBlog)
+    .expect(400)
+  newBlog = {
+    author: 'Bobby F',
+    url: 'www.irunalot.com',
+    likes: 0,
+  }
+  await api.post('/api/blogs')
+    .send(newBlog)
+    .expect(400)
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
