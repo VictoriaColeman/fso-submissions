@@ -42,6 +42,16 @@ test('a valid blog can be added', async () => {
   assert(titles.includes('Training for a Half Marathon'))
 })
 
+test('if likes missing, default to 0', async () => {
+  const newBlog = {
+    title: 'Training for a Half Marathon',
+    author: 'Bobby F',
+    url: 'www.irunalot.com',
+  }
+  const response = await api.post('/api/blogs')
+    .send(newBlog)
+  assert.strictEqual(response.body.likes, 0)
+})
 
 after(async () => {
   await mongoose.connection.close()
