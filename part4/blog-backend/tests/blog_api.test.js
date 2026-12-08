@@ -72,7 +72,7 @@ test('post requests must include title and url', async () => {
     .expect(400)
 })
 
-test('a note can be deleted successfully', async () => {
+test('a blog can be deleted successfully', async () => {
   const startingBlogs = await helper.blogsInDb()
   const validId = startingBlogs[0].id
   await api.delete(`/api/blogs/${validId}`)
@@ -80,6 +80,18 @@ test('a note can be deleted successfully', async () => {
   const blogsAtEnd = await helper.blogsInDb()
   assert.notDeepStrictEqual(startingBlogs[0], blogsAtEnd[0])
   assert.strictEqual(startingBlogs.length - 1, blogsAtEnd.length)
+})
+
+test('a blog can be updated successfully', async () => {
+  const startingBlogs = await helper.blogsInDb()
+  const blogToChange = startingBlogs[0]
+  const updatedBlog = { ...blogToChange, likes: blogToChange.likes + 1 }
+  await api.put(`/api/blogs/${blogToChange.id}`)
+    .send(updatedBlog)
+    .expect(200)
+  const updatedBlogs = await helper.blogsInDb()
+  const newBlog = updatedBlogs[0]
+  assert.notDeepStrictEqual(blogToChange, newBlog)
 })
 
 after(async () => {

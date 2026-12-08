@@ -30,4 +30,21 @@ router.delete('/:id', async (request, response) => {
   response.status(204).end()
 })
 
+router.put('/:id', async (request, response) => {
+  const { title, author, url, likes } = request.body
+
+  const blog = await Blog.findById(request.params.id)
+  if (!blog) {
+    response.status(404).end()
+  } else {
+    blog.title = title || blog.title
+    blog.author = author || blog.author
+    blog.url = url || blog.url
+    blog.likes = likes || blog.likes
+    await blog.save()
+    response.json(blog)
+  }
+})
+
+
 module.exports = router
