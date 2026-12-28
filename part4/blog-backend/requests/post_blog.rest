@@ -1,9 +1,9 @@
 POST http://localhost:3003/api/blogs
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJvb3QiLCJpZCI6IjZiMzIxNWE3YjRhNWNhNzMyMGY4ZDhmOSIsImlhdCI6MTc5ODQ1OTU4M30.xoHBdux9dX4GibjZvpA7aGuidjM2I-hniwigg26dfHE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJvb3QiLCJpZCI6IjZiMzIxNWE3YjRhNWNhNzMyMGY4ZDhmOSIsImlhdCI6MTc5ODQ2MjY4NCwiZXhwIjoxNzk4NDY2Mjg0fQ.T-5dicaAt731cdPiVxKoQJByqLzw2gZY3EeJy4xCH-A
 
 {
-  "title": "My Favorite Cooking Blog",
+  "title": "My Favorite Cooking Blog 2",
   "author": "Shirley",
   "url": "www.cookingsite.com",
   "likes": 350,
