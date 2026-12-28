@@ -1,6 +1,6 @@
 POST http://localhost:3003/api/blogs
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJvb3QiLCJpZCI6IjZiMzIxNWE3YjRhNWNhNzMyMGY4ZDhmOSIsImlhdCI6MTc5ODQ2MjY4NCwiZXhwIjoxNzk4NDY2Mjg0fQ.T-5dicaAt731cdPiVxKoQJByqLzw2gZY3EeJy4xCH-A
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJvb3QiLCJpZCI6IjZiMzIxNWE3YjRhNWNhNzMyMGY4ZDhmOSIsImlhdCI6MTc5ODQ3NDg4OCwiZXhwIjoxNzk4NDc4NDg4fQ.liYv0-kdUiB5ANdpSvGZ8PaC8yx6qH134XqFFgeMgiE
 
 {
   "title": "My Favorite Cooking Blog 2",
