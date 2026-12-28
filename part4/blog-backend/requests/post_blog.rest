@@ -5,5 +5,6 @@ Content-Type: application/json
   "title": "My Favorite Cooking Blog",
   "author": "Shirley",
   "url": "www.cookingsite.com",
-  "likes": 350
+  "likes": 350,
+  "userId": "6b3215a7b4a5ca7320f8d8f9"
 }
