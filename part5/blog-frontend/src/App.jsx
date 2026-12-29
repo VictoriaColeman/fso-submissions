@@ -10,6 +10,7 @@ const App = () => {
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
   const [errorMessage, setErrorMessage] = useState(null)
+  const [notification, setNotification] = useState(null)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
@@ -43,6 +44,10 @@ const App = () => {
       .create(blogObject)
       .then(response => {
         setBlogs(blogs.concat(response))
+        setNotification(`a new blog ${title} by ${author} added`)
+        setTimeout(() => {
+          setNotification(null)
+        }, 5000)
         setTitle('')
         setAuthor('')
         setUrl('')
@@ -74,7 +79,7 @@ const App = () => {
       setUsername('')
       setPassword('')
     } catch {
-      setErrorMessage('wrong credentials')
+      setErrorMessage('wrong username or password')
       setTimeout(() => {
         setErrorMessage(null)
       }, 5000)
@@ -151,7 +156,8 @@ const App = () => {
   return (
     <div>
       <h2>blogs</h2>
-      <Notification message={errorMessage} />
+      <Notification message={errorMessage} type="error" />
+      <Notification message={notification} type="notification" />
       {!user && loginForm()}
       {user && (
         <div>
@@ -159,6 +165,7 @@ const App = () => {
             {user.name} logged in
             <button onClick={handleLogout}>logout</button>
           </p>
+          <h2>create new</h2>
           {blogForm()}
         </div>
       )}
