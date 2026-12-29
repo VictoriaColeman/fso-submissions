@@ -12,6 +12,13 @@ const api = supertest(app)
 
 beforeEach(async () => {
   await Blog.deleteMany({})
+  await User.deleteMany({})
+  const passwordHash = await bcrypt.hash('sekret', 10)
+  const user = new User({ username: 'root', passwordHash })
+  await user.save()
+  for (let blog of helper.initialBlogs) {
+    blog.user = user._id
+  }
   await Blog.insertMany(helper.initialBlogs)
 })
 
@@ -27,15 +34,25 @@ test('the id property is correctly labeled', async () => {
 })
 
 test('a valid blog can be added', async () => {
+  const users = await User.find({})
+  const user = users[0]
+  const login = {
+    username: 'root',
+    password: 'sekret'
+  }
+  const loginResponse = await api.post('/api/login')
+    .send(login)
+  const authHeader = { Authorization: `Bearer ${loginResponse.body.token}` }
   const newBlog = {
     title: 'Training for a Half Marathon',
     author: 'Bobby F',
     url: 'www.irunalot.com',
     likes: 2,
+    user: user._id
   }
-
   await api.post('/api/blogs')
     .send(newBlog)
+    .set(authHeader)
     .expect(201)
     .expect('Content-Type', /application\/json/)
   const blogsAtEnd = await helper.blogsInDb()
@@ -44,40 +61,89 @@ test('a valid blog can be added', async () => {
   assert(titles.includes('Training for a Half Marathon'))
 })
 
-test('if likes missing, default to 0', async () => {
+test('creation of a blog fails with proper status code if token is absent', async () => {
+  const users = await User.find({})
+  const user = users[0]
   const newBlog = {
     title: 'Training for a Half Marathon',
     author: 'Bobby F',
     url: 'www.irunalot.com',
+    likes: 2,
+    user: user._id
+  }
+  await api.post('/api/blogs')
+    .send(newBlog)
+    .expect(401)
+  const blogsAtEnd = await helper.blogsInDb()
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length)
+})
+
+test('if likes missing, default to 0', async () => {
+  const users = await User.find({})
+  const user = users[0]
+  const login = {
+    username: 'root',
+    password: 'sekret'
+  }
+  const loginResponse = await api.post('/api/login')
+    .send(login)
+  const authHeader = { Authorization: `Bearer ${loginResponse.body.token}` }
+  const newBlog = {
+    title: 'Training for a Half Marathon',
+    author: 'Bobby F',
+    url: 'www.irunalot.com',
+    user: user._id
   }
   const response = await api.post('/api/blogs')
     .send(newBlog)
+    .set(authHeader)
   assert.strictEqual(response.body.likes, 0)
 })
 
 test('post requests must include title and url', async () => {
+  const users = await User.find({})
+  const user = users[0]
+  const login = {
+    username: 'root',
+    password: 'sekret'
+  }
+  const loginResponse = await api.post('/api/login')
+    .send(login)
+  const authHeader = { Authorization: `Bearer ${loginResponse.body.token}` }
   let newBlog = {
     title: 'Training for a Half Marathon',
     author: 'Bobby F',
     likes: 0,
+    user: user._id
   }
   await api.post('/api/blogs')
     .send(newBlog)
+    .set(authHeader)
     .expect(400)
   newBlog = {
     author: 'Bobby F',
     url: 'www.irunalot.com',
     likes: 0,
+    user: user._id
   }
   await api.post('/api/blogs')
     .send(newBlog)
+    .set(authHeader)
     .expect(400)
 })
 
 test('a blog can be deleted successfully', async () => {
+  const login = {
+    username: 'root',
+    password: 'sekret'
+  }
+  const loginResponse = await api.post('/api/login')
+    .send(login)
+  const authHeader = { Authorization: `Bearer ${loginResponse.body.token}` }
   const startingBlogs = await helper.blogsInDb()
   const validId = startingBlogs[0].id
   await api.delete(`/api/blogs/${validId}`)
+    .set(authHeader)
     .expect(204)
   const blogsAtEnd = await helper.blogsInDb()
   assert.notDeepStrictEqual(startingBlogs[0], blogsAtEnd[0])
@@ -96,19 +162,7 @@ test('a blog can be updated successfully', async () => {
   assert.notDeepStrictEqual(blogToChange, newBlog)
 })
 
-after(async () => {
-  await mongoose.connection.close()
-})
-
 describe('when there is initially one user in db', () => {
-  beforeEach(async () => {
-    await User.deleteMany({})
-
-    const passwordHash = await bcrypt.hash('sekret', 10)
-    const user = new User({ username: 'root', passwordHash })
-
-    await user.save()
-  })
 
   test('creation succeeds with a fresh username', async () => {
     const usersAtStart = await helper.usersInDb()
@@ -169,8 +223,12 @@ describe('when there is initially one user in db', () => {
       name: 'Superuser',
       password: '0',
     }
-    await api.post('/api/blogs')
+    await api.post('/api/users')
       .send(newUser)
       .expect(400)
   })
+})
+
+after(async () => {
+  await mongoose.connection.close()
 })

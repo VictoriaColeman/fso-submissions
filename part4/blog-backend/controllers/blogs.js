@@ -44,7 +44,6 @@ blogsRouter.delete('/:id', userExtractor, async (request, response) => {
   }
 
   if (blog.user.toString() === user._id.toString()) {
-    console.log('deleting')
     await Blog.findByIdAndDelete(request.params.id)
     response.status(204).end()
   }
