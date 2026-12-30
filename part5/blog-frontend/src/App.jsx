@@ -14,11 +14,15 @@ const App = () => {
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
 
+  const sortByLikes = (blog1, blog2) => {
+    return blog1.likes - blog2.likes
+  }
+
   useEffect(() => {
     blogService
     .getAll()
     .then(blogs =>
-      setBlogs( blogs )
+      setBlogs( blogs.sort(sortByLikes) )
     )
   }, [])
 
@@ -36,7 +40,7 @@ const App = () => {
     blogService
       .create(blogObject)
       .then(returnedBlog => {
-        setBlogs(blogs.concat(returnedBlog))
+        setBlogs(blogs.concat(returnedBlog).sort(sortByLikes))
         setNotification(`a new blog ${blogObject.title} by ${blogObject.author} added`)
         setTimeout(() => {
           setNotification(null)
@@ -50,7 +54,7 @@ const App = () => {
     blogService
       .update(id, changedBlog)
       .then(() => {
-        setBlogs(blogs.map(blog => blog.id === id ? changedBlog : blog))
+        setBlogs(blogs.map(blog => blog.id === id ? changedBlog : blog).sort(sortByLikes))
       })
   }
 
