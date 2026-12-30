@@ -44,6 +44,16 @@ const App = () => {
       })
   }
 
+  const likeBlog = id => {
+    const blog = blogs.find(b => b.id === id)
+    const changedBlog = { ...blog, likes: blog.likes + 1 }
+    blogService
+      .update(id, changedBlog)
+      .then(() => {
+        setBlogs(blogs.map(blog => blog.id === id ? changedBlog : blog))
+      })
+  }
+
   const handleLogin = async event => {
     event.preventDefault()
     try {
@@ -119,7 +129,7 @@ const App = () => {
         </div>
       )}
       {user && blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
+        <Blog key={blog.id} blog={blog} likeBlog={likeBlog} />
       )}
     </div>
   )

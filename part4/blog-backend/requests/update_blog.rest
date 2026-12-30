@@ -1,0 +1,10 @@
+PUT http://localhost:3003/api/blogs/6b337c1ec7c5170250f79fc3
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJvb3QiLCJpZCI6IjZiMzM3MmU0YzdjNTE3MDI1MGY3OWZjMiIsImlhdCI6MTc5ODYyNDY4NSwiZXhwIjoxNzk4NjI4Mjg1fQ.U47B6JFbPbU9m4RlDrT8lN6qAF831AF_-eompEzBgPE
+
+{
+  "title": "Blog 2",
+  "author": "Me",
+  "url": "www.bloog.com",
+  "likes": 1
+}
