@@ -1,14 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Blog from './components/Blog'
 import Notification from './components/Notification'
+import BlogForm from './components/BlogForm'
+import Togglable from './components/Togglable'
 import blogService from './services/blogs'
 import loginService from './services/login'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [url, setUrl] = useState('')
   const [errorMessage, setErrorMessage] = useState(null)
   const [notification, setNotification] = useState(null)
   const [username, setUsername] = useState('')
@@ -32,38 +31,17 @@ const App = () => {
     }
   }, [])
 
-  const addBlog = event => {
-    event.preventDefault()
-    const blogObject = {
-      title: title,
-      author: author,
-      url: url
-    }
-
+  const addBlog = blogObject => {
+    blogFormRef.current.toggleVisibility()
     blogService
       .create(blogObject)
-      .then(response => {
-        setBlogs(blogs.concat(response))
-        setNotification(`a new blog ${title} by ${author} added`)
+      .then(returnedBlog => {
+        setBlogs(blogs.concat(returnedBlog))
+        setNotification(`a new blog ${blogObject.title} by ${blogObject.author} added`)
         setTimeout(() => {
           setNotification(null)
         }, 5000)
-        setTitle('')
-        setAuthor('')
-        setUrl('')
       })
-  }
-
-  const handleTitle = event => {
-    setTitle(event.target.value)
-  }
-
-  const handleAuthor = event => {
-    setAuthor(event.target.value)
-  }
-
-  const handleUrl = event => {
-    setUrl(event.target.value)
   }
 
   const handleLogin = async event => {
@@ -117,40 +95,12 @@ const App = () => {
     </form>
   )
 
+  const blogFormRef = useRef()
+
   const blogForm = () => (
-    <form onSubmit={addBlog}>
-      <div>
-        <label>
-          title:
-          <input
-            type="text"
-            value={title}
-            onChange={handleTitle}
-          />
-        </label>
-      </div>
-      <div>
-        <label>
-          author:
-          <input
-            type="text"
-            value={author}
-            onChange={handleAuthor}
-          />
-        </label>
-      </div>
-      <div>
-        <label>
-          url:
-          <input
-            type="text"
-            value={url}
-            onChange={handleUrl}
-          />
-        </label>
-      </div>
-      <button type="submit">create</button>
-    </form>
+    <Togglable buttonLabel="create new blog" ref={blogFormRef}>
+      <BlogForm createBlog={addBlog} />
+    </Togglable>
   )
 
   return (
@@ -165,7 +115,6 @@ const App = () => {
             {user.name} logged in
             <button onClick={handleLogout}>logout</button>
           </p>
-          <h2>create new</h2>
           {blogForm()}
         </div>
       )}
