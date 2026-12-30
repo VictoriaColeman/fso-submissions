@@ -12,21 +12,28 @@ const getAll = () => {
   return request.then(response => response.data)
 }
 
+const getBlog = async id => {
+  const response = await axios.get(`${baseUrl}/${id}`)
+  return response.data
+}
+
 const create = async newObject => {
-  const config = {
-    headers: { Authorization: token }
-  }
+  const config = { headers: { Authorization: token } }
 
   const response = await axios.post(baseUrl, newObject, config)
   return response.data
 }
 
 const update = async (id, changedBlog) => {
-  const config = {
-    headers: { Authorization: token }
-  }
+  const config = { headers: { Authorization: token } }
   const response = await axios.put(`${baseUrl}/${id}`, changedBlog, config)
   return response.data
 }
 
-export default { setToken, getAll, create, update }
+const deleteBlog = async id => {
+  const config = { headers: { Authorization: token }}
+  const response = await axios.delete(`${baseUrl}/${id}`, config)
+  return response.data
+}
+
+export default { setToken, getAll, getBlog, create, update, deleteBlog }

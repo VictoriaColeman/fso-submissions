@@ -35,17 +35,15 @@ const App = () => {
     }
   }, [])
 
-  const addBlog = blogObject => {
+  const addBlog = async blogObject => {
     blogFormRef.current.toggleVisibility()
-    blogService
-      .create(blogObject)
-      .then(returnedBlog => {
-        setBlogs(blogs.concat(returnedBlog).sort(sortByLikes))
-        setNotification(`a new blog ${blogObject.title} by ${blogObject.author} added`)
-        setTimeout(() => {
-          setNotification(null)
-        }, 5000)
-      })
+    const response = await blogService.create(blogObject)
+    const blog = await blogService.getBlog(response.id)
+    setBlogs(blogs.concat(blog).sort(sortByLikes))
+    setNotification(`a new blog ${blogObject.title} by ${blogObject.author} added`)
+    setTimeout(() => {
+      setNotification(null)
+    }, 5000)
   }
 
   const likeBlog = id => {
@@ -56,6 +54,13 @@ const App = () => {
       .then(() => {
         setBlogs(blogs.map(blog => blog.id === id ? changedBlog : blog).sort(sortByLikes))
       })
+  }
+
+  const deleteBlog = blog => {
+    if (window.confirm(`Remove ${blog.title} by ${blog.author}`)) {
+      blogService.deleteBlog(blog.id)
+      setBlogs(blogs.filter(b => b.id !== blog.id).sort(sortByLikes))
+    }
   }
 
   const handleLogin = async event => {
@@ -133,7 +138,7 @@ const App = () => {
         </div>
       )}
       {user && blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} likeBlog={likeBlog} />
+        <Blog key={blog.id} blog={blog} likeBlog={likeBlog} deleteBlog={deleteBlog} user={user}/>
       )}
     </div>
   )
