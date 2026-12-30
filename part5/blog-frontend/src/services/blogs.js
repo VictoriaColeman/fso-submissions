@@ -31,7 +31,7 @@ const update = async (id, changedBlog) => {
 }
 
 const deleteBlog = async id => {
-  const config = { headers: { Authorization: token }}
+  const config = { headers: { Authorization: token } }
   const response = await axios.delete(`${baseUrl}/${id}`, config)
   return response.data
 }
