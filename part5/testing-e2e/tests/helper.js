@@ -18,4 +18,13 @@ const viewDetails = async page => {
   await page.getByText('likes', { exact: false })
 }
 
-export { loginWith, createBlog, viewDetails }
+const waitForLikeCount = async (page, blogTitle, count) => {
+  await page
+    .getByTestId('blog-div')
+    .filter({ hasText: blogTitle })
+    .getByTestId('like-count')
+    .filter({ hasText: count })
+    .waitFor()
+}
+
+export { loginWith, createBlog, viewDetails, waitForLikeCount }

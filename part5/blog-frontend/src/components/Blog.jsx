@@ -24,23 +24,22 @@ const Blog = ({ blog, likeBlog, deleteBlog, user }) => {
   }
 
   const details = () => (
-    <div>
-      {blog.url}<br/>
-      likes {blog.likes}
-      <button onClick={() => likeBlog(blog.id)}>like</button><br/>
-      {blog.user.name}<br/>
+    <>
+      <div>{blog.url}</div>
+      <div>
+        likes <span data-testid="like-count">{blog.likes}</span>
+        <button onClick={() => likeBlog(blog.id)}>like</button>
+      </div>
+      <div>{blog.user.name}</div>
       {removeButton()}
-    </div>
+    </>
   )
 
   return (
-    <div style={blogStyle}>
-      <div>
-        {blog.title} {blog.author}
-        <button onClick={toggleDetails}>{showDetails ? 'hide' : 'view'}</button>
-        {showDetails && details()}
-      </div>
-
+    <div style={blogStyle} data-testid="blog-div">
+      <span data-testid="blog-heading">{blog.title} {blog.author}</span>
+      <button onClick={toggleDetails}>{showDetails ? 'hide' : 'view'}</button>
+      {showDetails && details()}
     </div>
   )
 }

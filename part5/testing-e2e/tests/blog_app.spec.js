@@ -1,5 +1,5 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
-const { loginWith, createBlog, viewDetails } = require('./helper')
+const { loginWith, createBlog, viewDetails, waitForLikeCount } = require('./helper')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
@@ -77,5 +77,26 @@ describe('Blog app', () => {
     await page.pause()
     await viewDetails(page)
     await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
+  })
+
+  test('blogs are sorted by number of likes', async ({ page }) => {
+    await loginWith(page, 'mluukkai', 'salainen')
+    await createBlog(page, 'Mochi goes to the Vet', 'Penny Lane', 'www.catlady.com')
+    await page.getByText('Mochi goes to the Vet Penny Lane').locator('..')
+    await createBlog(page, 'My Cat\'s Antics', 'Penny Lane', 'www.catlady.com')
+    const mostLikes = await page.getByText('My Cat\'s Antics Penny Lane').locator('..')
+    await mostLikes.getByRole('button', { name: 'view' }).click()
+    await mostLikes.getByRole('button', { name: 'like' }).click()
+    await waitForLikeCount(page, 'My Cat\'s Antics Penny Lane', 1)
+    await mostLikes.getByRole('button', { name: 'like' }).click()
+    await waitForLikeCount(page, 'My Cat\'s Antics Penny Lane', 2)
+    await createBlog(page, 'Traveling with cats', 'Penny Lane', 'www.catlady.com')
+    const oneLike = await page.getByText('Traveling with cats Penny Lane').locator('..')
+    await oneLike.getByRole('button', { name: 'view' }).click()
+    await oneLike.getByRole('button', { name: 'like' }).click()
+    await waitForLikeCount(page, 'Traveling with cats Penny Lane', 1)
+    await expect(page.getByTestId('blog-heading').locator('nth=0')).toContainText('My Cat\'s Antics')
+    await expect(page.getByTestId('blog-heading').locator('nth=1')).toContainText('Traveling with cats')
+    await expect(page.getByTestId('blog-heading').locator('nth=2')).toContainText('Mochi goes to the Vet')
   })
 })

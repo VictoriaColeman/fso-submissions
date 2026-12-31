@@ -15,7 +15,7 @@ const App = () => {
   const [user, setUser] = useState(null)
 
   const sortByLikes = (blog1, blog2) => {
-    return blog1.likes - blog2.likes
+    return blog2.likes - blog1.likes
   }
 
   useEffect(() => {
