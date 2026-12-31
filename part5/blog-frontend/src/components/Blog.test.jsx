@@ -3,23 +3,25 @@ import userEvent from '@testing-library/user-event'
 import Blog from './Blog'
 
 describe('<Blog />', () => {
-  beforeEach(() => {
-    const blog = {
-      title: 'My Blog',
-      author: 'Jake',
-      url: 'www.blogs.com',
-      user: {
-        name: 'Tim',
-        username: 'theTimMan'
-      }
-    }
-
-    const user = {
+  const blog = {
+    title: 'My Blog',
+    author: 'Jake',
+    url: 'www.blogs.com',
+    user: {
       name: 'Tim',
       username: 'theTimMan'
     }
+  }
 
-    render(<Blog blog={blog} user={user} />)
+  const user = {
+    name: 'Tim',
+    username: 'theTimMan'
+  }
+
+  const mockLikeHandler = vi.fn()
+
+  beforeEach(() => {
+    render(<Blog blog={blog} user={user} likeBlog={mockLikeHandler} />)
   })
 
   test('renders title', () => {
@@ -43,13 +45,23 @@ describe('<Blog />', () => {
   })
 
   test('shows likes and url when view button is clicked', async () => {
-    const user = userEvent.setup()
+    const mockUser = userEvent.setup()
     const button = screen.getByText('view')
-    await user.click(button)
+    await mockUser.click(button)
     let element = screen.getByText('www.blogs.com', { exact: false })
     expect(element).toBeDefined()
     element = screen.getByText('likes', { exact: false })
     expect(element).toBeDefined()
+  })
+
+  test('like button calls handler each time it is clicked', async () => {
+    const mockUser = userEvent.setup()
+    const viewButton = screen.getByText('view')
+    await mockUser.click(viewButton)
+    const likeButton = screen.getByText('like')
+    await mockUser.click(likeButton)
+    await mockUser.click(likeButton)
+    expect(mockLikeHandler.mock.calls).toHaveLength(2)
   })
 
 })
