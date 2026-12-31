@@ -1,5 +1,5 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
-const { loginWith, createBlog } = require('./helper')
+const { loginWith, createBlog, viewDetails } = require('./helper')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
@@ -41,6 +41,18 @@ describe('Blog app', () => {
     test('a new blog can be created', async ({ page }) => {
       await createBlog(page, 'My Cat\'s Antics', 'Penny Lane', 'www.catlady.com')
       await expect(page.getByText('My Cat\'s Antics Penny Lane')).toBeVisible()
+    })
+    describe('and one blog exists', () => {
+      beforeEach(async ({ page }) => {
+        await createBlog(page, 'My Cat\'s Antics', 'Penny Lane', 'www.catlady.com')
+      })
+      test('a blog can be liked', async ({ page }) => {
+        await viewDetails(page)
+        await expect(page.getByText('0'), { exact: false }).toBeVisible()
+        await page.getByRole('button', { name: 'like' }).click()
+        await page.pause()
+        await expect(page.getByText('1'), { exact: false }).toBeVisible()
+      })
     })
   })
 })
