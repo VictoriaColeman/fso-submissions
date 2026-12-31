@@ -15,6 +15,7 @@ const createBlog = async (page, title, author, url) => {
 
 const viewDetails = async page => {
   await page.getByRole('button', { name: 'view' }).click()
+  await page.getByText('likes', { exact: false })
 }
 
 export { loginWith, createBlog, viewDetails }

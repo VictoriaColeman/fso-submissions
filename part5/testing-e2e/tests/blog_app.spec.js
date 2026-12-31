@@ -11,6 +11,13 @@ describe('Blog app', () => {
         password: 'salainen'
       }
     })
+    await request.post('/api/users', {
+      data: {
+        name: 'Mochi',
+        username: 'babyAngel',
+        password: 'thebestcat'
+      }
+    })
 
     await page.goto('/')
   })
@@ -53,6 +60,22 @@ describe('Blog app', () => {
         await page.pause()
         await expect(page.getByText('1'), { exact: false }).toBeVisible()
       })
+      test('the user who created a blog can delete it', async ({ page }) => {
+        await viewDetails(page)
+        page.on('dialog', dialog => dialog.accept())
+        await page.getByRole('button', { name: 'remove' }).click()
+        await expect(page.getByText('My Cat\'s Antics Penny Lane')).not.toBeVisible()
+      })
     })
+  })
+
+  test('a user does not see the delete button for another user\'s post', async ({ page }) => {
+    await loginWith(page, 'mluukkai', 'salainen')
+    await createBlog(page, 'My Cat\'s Antics', 'Penny Lane', 'www.catlady.com')
+    await page.getByRole('button', { name: 'logout' }).click()
+    await loginWith(page, 'babyAngel', 'thebestcat')
+    await page.pause()
+    await viewDetails(page)
+    await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
   })
 })
