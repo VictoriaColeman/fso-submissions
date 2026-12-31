@@ -34,7 +34,7 @@ describe('<Blog />', () => {
     expect(element).toBeDefined()
   })
 
-  test('does not render likes', () => {
+  test('does not render url', () => {
     const element = screen.queryByText('www.blogs.com')
     expect(element).toBeNull()
   })
