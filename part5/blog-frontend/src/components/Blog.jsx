@@ -1,9 +1,24 @@
+import { useParams, useNavigate } from 'react-router-dom'
+
 const Blog = ({ blog, likeBlog, deleteBlog, user }) => {
+  const id = useParams().id
+  const navigate = useNavigate()
+
+  if (!blog) {
+    return null
+  }
+
+  const handleDelete = () => {
+    if (window.confirm(`Remove ${blog.title} by ${blog.author}`)) {
+      deleteBlog(id)
+      navigate('/')
+    }
+  }
 
   const removeButton = () => {
     if (user && user.name === blog.user.name) {
       return (
-        <button onClick={() => deleteBlog(blog)}>remove</button>
+        <button onClick={handleDelete}>remove</button>
       )
     }
   }
@@ -26,7 +41,6 @@ const Blog = ({ blog, likeBlog, deleteBlog, user }) => {
       </div>
       <div>Added by {blog.user.name}</div>
       {removeButton()}
-
     </div>
   )
 }

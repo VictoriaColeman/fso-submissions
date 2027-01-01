@@ -20,6 +20,25 @@ const App = () => {
   const [notification, setNotification] = useState(null)
   const navigate = useNavigate()
 
+  const sortByLikes = (blog1, blog2) => {
+    return blog2.likes - blog1.likes
+  }
+
+  useEffect(() => {
+    const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
+    if (loggedUserJSON) {
+      const loggedUser = JSON.parse(loggedUserJSON)
+      setUser(loggedUser)
+      blogService.setToken(loggedUser.token)
+    }
+  }, [])
+
+  useEffect(() => {
+    blogService.getAll().then(blogs =>
+      setBlogs(blogs.sort(sortByLikes))
+    )
+  }, [])
+
   const handleLogin = async loginObject => {
     try {
       const newUser = await loginService.login(loginObject)
@@ -45,26 +64,6 @@ const App = () => {
     navigate('/')
   }
 
-  const sortByLikes = (blog1, blog2) => {
-    return blog2.likes - blog1.likes
-  }
-
-  useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
-    if (loggedUserJSON) {
-      const loggedUser = JSON.parse(loggedUserJSON)
-      setUser(loggedUser)
-      blogService.setToken(loggedUser.token)
-    }
-  }, [])
-
-  useEffect(() => {
-    blogService.getAll().then(blogs =>
-      setBlogs( blogs.sort(sortByLikes) )
-    )
-  }, [])
-
-
   const addBlog = async blogObject => {
     const response = await blogService.create(blogObject)
     const blog = await blogService.getBlog(response.id)
@@ -85,11 +84,10 @@ const App = () => {
       })
   }
 
-  const deleteBlog = blog => {
-    if (window.confirm(`Remove ${blog.title} by ${blog.author}`)) {
-      blogService.deleteBlog(blog.id)
-      setBlogs(blogs.filter(b => b.id !== blog.id).sort(sortByLikes))
-    }
+  const deleteBlog = id => {
+    blogService.deleteBlog(id).then(() => {
+      setBlogs(blogs.filter(b => b.id !== id).sort(sortByLikes))
+    })
   }
 
   const padding = {
@@ -106,6 +104,7 @@ const App = () => {
     <div>
       <div>
         <Link style={padding} to="/">blogs</Link>
+        {user && <Link style={padding} to="/create">new blog</Link>}
         {!user && <Link style={padding} to="/login">login</Link>}
         {user && <button onClick={handleLogout}>logout</button>}
       </div>
@@ -126,6 +125,9 @@ const App = () => {
             deleteBlog={deleteBlog}
             user={user}
           />
+        } />
+        <Route path="/create" element={
+          <BlogForm createBlog={addBlog}/>
         } />
       </Routes>
     </div>
