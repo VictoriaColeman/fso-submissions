@@ -1,19 +1,4 @@
-import { useState } from 'react'
-
 const Blog = ({ blog, likeBlog, deleteBlog, user }) => {
-  const [showDetails, setShowDetails] = useState(false)
-
-  const blogStyle = {
-    paddingTop: 10,
-    paddingLeft: 2,
-    border: 'solid',
-    borderWidth: 1,
-    marginBottom: 5
-  }
-
-  const toggleDetails = () => {
-    setShowDetails(!showDetails)
-  }
 
   const removeButton = () => {
     if (user && user.name === blog.user.name) {
@@ -23,23 +8,25 @@ const Blog = ({ blog, likeBlog, deleteBlog, user }) => {
     }
   }
 
-  const details = () => (
-    <>
-      <div>{blog.url}</div>
-      <div>
-        likes <span data-testid="like-count">{blog.likes}</span>
+  const likeButton = () => {
+    if (user) {
+      return (
         <button onClick={() => likeBlog(blog.id)}>like</button>
-      </div>
-      <div>{blog.user.name}</div>
-      {removeButton()}
-    </>
-  )
+      )
+    }
+  }
 
   return (
-    <div style={blogStyle} data-testid="blog-div">
-      <span data-testid="blog-heading">{blog.title} {blog.author}</span>
-      <button onClick={toggleDetails}>{showDetails ? 'hide' : 'view'}</button>
-      {showDetails && details()}
+    <div>
+      <h3>{blog.author}: {blog.title}</h3>
+      <a href={blog.url}>{blog.url}</a>
+      <div>
+        likes <span data-testid="like-count">{blog.likes}</span>
+        {likeButton()}
+      </div>
+      <div>Added by {blog.user.name}</div>
+      {removeButton()}
+
     </div>
   )
 }

@@ -92,17 +92,15 @@ const App = () => {
     }
   }
 
-  const match = useMatch('/:id')
-
   const padding = {
     padding: 5
   }
 
-  const blogForm = () => (
-    <Togglable buttonLabel="create new blog" ref={blogFormRef}>
-      <BlogForm createBlog={addBlog} />
-    </Togglable>
-  )
+  const match = useMatch('/blogs/:id')
+
+  const blog = match
+    ? blogs.find(blog => blog.id === match.params.id)
+    : null
 
   return (
     <div>
@@ -116,40 +114,22 @@ const App = () => {
 
       <Routes>
         <Route path="/" element={
-          <BlogList
-            blogs={blogs}
-            user={user}
-            likeBlog={likeBlog}
-            deleteBlog={deleteBlog}
-          />
+          <BlogList blogs={blogs} />
         } />
         <Route path="/login" element={
           <LoginForm handleLogin={handleLogin} />
         } />
+        <Route path="/blogs/:id" element={
+          <Blog
+            blog={blog}
+            likeBlog={likeBlog}
+            deleteBlog={deleteBlog}
+            user={user}
+          />
+        } />
       </Routes>
     </div>
   )
-
-  // return (
-  //   <div>
-  //     <h2>blogs</h2>
-  //     <Notification message={errorMessage} type="error" />
-  //     <Notification message={notification} type="notification" />
-  //     {!user && loginForm()}
-  //     {user && (
-  //       <div>
-  //         <p>
-  //           {user.name} logged in
-  //           <button onClick={handleLogout}>logout</button>
-  //         </p>
-  //         {blogForm()}
-  //       </div>
-  //     )}
-  //     {user && blogs.map(blog =>
-  //       <Blog key={blog.id} blog={blog} likeBlog={likeBlog} deleteBlog={deleteBlog} user={user}/>
-  //     )}
-  //   </div>
-  // )
 }
 
 export default App
