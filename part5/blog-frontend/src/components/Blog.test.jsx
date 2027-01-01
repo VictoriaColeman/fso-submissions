@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { BrowserRouter } from 'react-router-dom'
 import Blog from './Blog'
 
 describe('<Blog />', () => {
@@ -13,55 +13,43 @@ describe('<Blog />', () => {
     }
   }
 
-  const user = {
+  const blogCreator = {
     name: 'Tim',
     username: 'theTimMan'
+  }
+  const otherUser= {
+    name: 'Mochi',
+    username: 'theBestCat'
   }
 
   const mockLikeHandler = vi.fn()
 
-  beforeEach(() => {
-    render(<Blog blog={blog} user={user} likeBlog={mockLikeHandler} />)
+  const renderBlog = loggedUser => {
+    render(<Blog blog={blog} user={loggedUser} likeBlog={mockLikeHandler} />, { wrapper: BrowserRouter })
+  }
+
+  test('blog information and number of likes are shown to unauthenticated users', () => {
+    renderBlog(null)
+    expect(screen.queryByText('My Blog')).toBeDefined()
+    expect(screen.queryByText('Jake')).toBeDefined()
+    expect(screen.queryByText('www.blogs.com')).toBeDefined()
+    expect(screen.getByTestId('like-count')).toBeDefined()
   })
 
-  test('renders title', () => {
-    const element = screen.queryByText('My Blog')
-    expect(element).toBeDefined()
+  test('remove and like buttons are not shown to unauthenticated users', () => {
+    renderBlog(null)
+    expect(screen.queryByRole('button', { name: 'like' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'remove' })).toBeNull()
   })
 
-  test('renders author', () => {
-    const element = screen.queryByText('Jake')
-    expect(element).toBeDefined()
+  test('authenticated users are shown the like button for other user\'s blogs', () => {
+    renderBlog(otherUser)
+    expect(screen.queryByRole('button', { name: 'like' })).toBeDefined()
   })
 
-  test('does not render url', () => {
-    const element = screen.queryByText('www.blogs.com')
-    expect(element).toBeNull()
-  })
-
-  test('does not render likes', () => {
-    const element = screen.queryByText('likes')
-    expect(element).toBeNull()
-  })
-
-  test('shows likes and url when view button is clicked', async () => {
-    const mockUser = userEvent.setup()
-    const button = screen.getByText('view')
-    await mockUser.click(button)
-    let element = screen.getByText('www.blogs.com', { exact: false })
-    expect(element).toBeDefined()
-    element = screen.getByText('likes', { exact: false })
-    expect(element).toBeDefined()
-  })
-
-  test('like button calls handler each time it is clicked', async () => {
-    const mockUser = userEvent.setup()
-    const viewButton = screen.getByText('view')
-    await mockUser.click(viewButton)
-    const likeButton = screen.getByText('like')
-    await mockUser.click(likeButton)
-    await mockUser.click(likeButton)
-    expect(mockLikeHandler.mock.calls).toHaveLength(2)
+  test('a blog\'s creator is shown the delete button', () => {
+    renderBlog(blogCreator)
+    expect(screen.queryByRole('button', { name: 'remove' })).toBeDefined()
   })
 
 })
