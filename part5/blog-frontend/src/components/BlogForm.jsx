@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { TextField, Button } from '@mui/material'
 
 const BlogForm = ({ createBlog }) => {
   const [title, setTitle] = useState('')
@@ -25,36 +26,30 @@ const BlogForm = ({ createBlog }) => {
       <h2>create new</h2>
       <form onSubmit={addBlog}>
         <div>
-          <label>
-            title:
-            <input
-              type="text"
-              value={title}
-              onChange={event => setTitle(event.target.value)}
-            />
-          </label>
+          <TextField
+            label="title"
+            value={title}
+            onChange={({ target }) => setTitle(target.value)}
+          />
+        </div>
+
+        <div>
+          <TextField
+            label="author"
+            value={author}
+            onChange={({ target }) => setAuthor(target.value)}
+          />
         </div>
         <div>
-          <label>
-            author:
-            <input
-              type="text"
-              value={author}
-              onChange={event => setAuthor(event.target.value)}
-            />
-          </label>
+          <TextField
+            label="url"
+            value={url}
+            onChange={({ target }) => setUrl(target.value)}
+          />
         </div>
         <div>
-          <label>
-            url:
-            <input
-              type="text"
-              value={url}
-              onChange={event => setUrl(event.target.value)}
-            />
-          </label>
+          <Button type="submit" variant="contained" style={{ marginTop: 10 }}>create</Button>
         </div>
-        <button type="submit">create</button>
       </form>
     </div>
   )

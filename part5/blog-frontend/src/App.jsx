@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import blogService from './services/blogs'
 import loginService from './services/login'
+import { Container } from '@mui/material'
 
 import {
   Routes, Route, Link, useMatch, useNavigate
@@ -101,7 +102,7 @@ const App = () => {
     : null
 
   return (
-    <div>
+    <Container>
       <div>
         <Link style={padding} to="/">blogs</Link>
         {user && <Link style={padding} to="/create">new blog</Link>}
@@ -130,7 +131,7 @@ const App = () => {
           <BlogForm createBlog={addBlog}/>
         } />
       </Routes>
-    </div>
+    </Container>
   )
 }
 
