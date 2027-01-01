@@ -16,7 +16,7 @@ const Blog = ({ blog, likeBlog, deleteBlog, user }) => {
   }
 
   const removeButton = () => {
-    if (user.name === blog.user.name) {
+    if (user && user.name === blog.user.name) {
       return (
         <button onClick={() => deleteBlog(blog)}>remove</button>
       )
