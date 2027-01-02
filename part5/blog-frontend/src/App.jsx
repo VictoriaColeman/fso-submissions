@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import blogService from './services/blogs'
 import loginService from './services/login'
-import { Container } from '@mui/material'
+import { Container, AppBar, Toolbar, Button, Typography, Box } from '@mui/material'
 
 import {
   Routes, Route, Link, useMatch, useNavigate
@@ -17,7 +17,6 @@ import Blog from './components/Blog'
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [user, setUser] = useState(null)
-  const [errorMessage, setErrorMessage] = useState(null)
   const [notification, setNotification] = useState(null)
   const navigate = useNavigate()
 
@@ -49,12 +48,16 @@ const App = () => {
       )
       blogService.setToken(newUser.token)
       setUser(newUser)
+      setNotification({ message: `${newUser.name} logged in.`, type: 'success' })
+      setTimeout(() => {
+        setNotification(null)
+      }, 5000)
       navigate('/')
 
     } catch {
-      setErrorMessage('wrong username or password')
+      setNotification({ message: 'wrong username or password', type: 'error' })
       setTimeout(() => {
-        setErrorMessage(null)
+        setNotification(null)
       }, 5000)
     }
   }
@@ -63,13 +66,17 @@ const App = () => {
     window.localStorage.removeItem('loggedBlogappUser')
     setUser(null)
     navigate('/')
+    setNotification({ message: 'Successfully logged out.', type: 'success' })
+    setTimeout(() => {
+      setNotification(null)
+    }, 5000)
   }
 
   const addBlog = async blogObject => {
     const response = await blogService.create(blogObject)
     const blog = await blogService.getBlog(response.id)
     setBlogs(blogs.concat(blog).sort(sortByLikes))
-    setNotification(`a new blog ${blogObject.title} by ${blogObject.author} added`)
+    setNotification({ message: `A new blog ${blogObject.title} by ${blogObject.author} added!`, type: 'success' })
     setTimeout(() => {
       setNotification(null)
     }, 5000)
@@ -85,15 +92,17 @@ const App = () => {
       })
   }
 
-  const deleteBlog = id => {
-    blogService.deleteBlog(id).then(() => {
-      setBlogs(blogs.filter(b => b.id !== id).sort(sortByLikes))
-    })
+  const deleteBlog = async id => {
+    const blog = blogs.find(b => b.id === id)
+    await blogService.deleteBlog(id)
+    setBlogs(blogs.filter(b => b.id !== id).sort(sortByLikes))
+    setNotification({ message: `${blog.title} by ${blog.author} deleted.`, type: 'info' })
+    setTimeout(() => {
+      setNotification(null)
+    }, 5000)
   }
 
-  const padding = {
-    padding: 5
-  }
+  const style = { '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' } }
 
   const match = useMatch('/blogs/:id')
 
@@ -103,14 +112,20 @@ const App = () => {
 
   return (
     <Container>
-      <div>
-        <Link style={padding} to="/">blogs</Link>
-        {user && <Link style={padding} to="/create">new blog</Link>}
-        {!user && <Link style={padding} to="/login">login</Link>}
-        {user && <button onClick={handleLogout}>logout</button>}
-      </div>
-      <Notification message={errorMessage} type="error" />
-      <Notification message={notification} type="notification" />
+      <AppBar position="static">
+        <Toolbar>
+          <Typography variant="h5" component="div" sx={{ flexGrow: 1 }}>
+            Blog App
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <Button color="inherit" component={Link} to="/" sx={style}>blogs</Button>
+            {user && <Button color="inherit" component={Link} to="/create" sx={style}>new blog</Button>}
+            {!user && <Button color="inherit" component={Link} to="/login" sx={style}>login</Button>}
+            {user && <Button color="inherit" onClick={handleLogout} sx={style}>logout</Button>}
+          </Box>
+        </Toolbar>
+      </AppBar>
+      <Notification notification={notification} />
 
       <Routes>
         <Route path="/" element={

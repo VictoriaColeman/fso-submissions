@@ -27,24 +27,33 @@ const BlogForm = ({ createBlog }) => {
       <form onSubmit={addBlog}>
         <div>
           <TextField
+            fullWidth
             label="title"
             value={title}
             onChange={({ target }) => setTitle(target.value)}
+            size="small"
+            margin="dense"
           />
         </div>
 
         <div>
           <TextField
+            fullWidth
             label="author"
             value={author}
             onChange={({ target }) => setAuthor(target.value)}
+            size="small"
+            margin="dense"
           />
         </div>
         <div>
           <TextField
+            fullWidth
             label="url"
             value={url}
             onChange={({ target }) => setUrl(target.value)}
+            size="small"
+            margin="dense"
           />
         </div>
         <div>
