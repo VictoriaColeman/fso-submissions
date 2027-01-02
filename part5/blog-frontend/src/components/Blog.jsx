@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom'
+import { Box, Card, CardContent, Link, Typography, Button } from '@mui/material'
 
 const Blog = ({ blog, likeBlog, deleteBlog, user }) => {
   const id = useParams().id
@@ -18,7 +19,7 @@ const Blog = ({ blog, likeBlog, deleteBlog, user }) => {
   const removeButton = () => {
     if (user && user.name === blog.user.name) {
       return (
-        <button onClick={handleDelete}>remove</button>
+        <Button onClick={handleDelete} variant="outlined" size="small" color="error" sx={{ display: 'inline-block', ml: 1 }}>remove</Button>
       )
     }
   }
@@ -26,22 +27,26 @@ const Blog = ({ blog, likeBlog, deleteBlog, user }) => {
   const likeButton = () => {
     if (user) {
       return (
-        <button onClick={() => likeBlog(blog.id)}>like</button>
+        <Button onClick={() => likeBlog(blog.id)} variant="outlined" size="small" sx={{ display: 'inline-block', ml: 1 }}>like</Button>
       )
     }
   }
 
   return (
-    <div>
-      <h3>{blog.author}: {blog.title}</h3>
-      <a href={blog.url}>{blog.url}</a>
-      <div>
-        likes <span data-testid="like-count">{blog.likes}</span>
-        {likeButton()}
-      </div>
-      <div>Added by {blog.user.name}</div>
-      {removeButton()}
-    </div>
+    <Card sx={{ m: 2 }}>
+      <CardContent>
+        <Typography variant="h4" sx={{ m: 1 }}>{blog.title}</Typography>
+        <Typography sx={{ m: 1, color: 'text.secondary' }}>by {blog.author}</Typography>
+        <Link href={blog.url} variant="body1" sx={{ m: 1 }}>{blog.url}</Link>
+        <Typography sx={{ m: 1, color: 'text.secondary' }}>Added by {blog.user.name}</Typography>
+        <Box sx={{ m: 1 }}>
+          <Typography component="span" sx={{ display: 'inline-block', fontWeight: 'bold' }} data-testid="like-count">{blog.likes}</Typography>
+          <Typography component="span" sx={{ display: 'inline-block', ml: .5, fontWeight: 'bold' }}>likes </Typography>
+          {likeButton()}
+          {removeButton()}
+        </Box>
+      </CardContent>
+    </Card>
   )
 }
 
